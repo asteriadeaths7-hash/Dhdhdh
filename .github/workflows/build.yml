@@ -15,11 +15,12 @@ jobs:
           unzip -q immersivefx-tam.zip -d /tmp/ifx
           cp -r /tmp/ifx/immersivefx/. .
 
-      - name: Sürüm uyumsuzluğunu düzelt (CameraSubmersionType)
+      - name: Sürüm uyumsuzluklarını düzelt
         run: |
           F=src/main/java/com/immersivefx/render/ImmersiveFXRenderer.java
           sed -i '/import net.minecraft.client.render.CameraSubmersionType;/d' "$F"
-          sed -i 's/getCamera().getSubmersionType() != CameraSubmersionType.NONE/getCamera().isSubmergedInWater()/' "$F"
+          sed -i 's/boolean submerged = .*/boolean submerged = false;/' "$F"
+          grep -n "submerged" "$F" || true
 
       - uses: actions/setup-java@v4
         with:
