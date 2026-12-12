@@ -20,8 +20,6 @@ jobs:
           F=src/main/java/com/immersivefx/render/ImmersiveFXRenderer.java
           sed -i '/import net.minecraft.client.render.CameraSubmersionType;/d' "$F"
           sed -i 's/getCamera().getSubmersionType() != CameraSubmersionType.NONE/getCamera().isSubmergedInWater()/' "$F"
-          echo "--- düzeltilmiş satırlar ---"
-          grep -n "isSubmergedInWater\|CameraSubmersionType" "$F" || true
 
       - uses: actions/setup-java@v4
         with:
@@ -32,8 +30,16 @@ jobs:
         with:
           gradle-version: 8.10.2
 
-      - name: Derle
-        run: gradle build --no-daemon
+      - name: Derle (429 olursa 4 kez dene)
+        run: |
+          for i in 1 2 3 4; do
+            if gradle build --no-daemon; then
+              exit 0
+            fi
+            echo "Deneme $i başarısız, 90 saniye bekleniyor..."
+            sleep 90
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
