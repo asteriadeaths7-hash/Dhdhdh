@@ -10,25 +10,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Zip'i aç ve proje yap
+      - name: Zip'i aç ve proje yapısını kur
         run: |
-          unzip -q immersivefx-tam.zip
+          unzip -q immersivefx-tam.zip -d /tmp/ifx
+          cp -r /tmp/ifx/immersivefx/. .
+
+      - name: Sürüm uyumsuzluğunu düzelt (CameraSubmersionType)
+        run: |
+          F=src/main/java/com/immersivefx/render/ImmersiveFXRenderer.java
+          sed -i '/import net.minecraft.client.render.CameraSubmersionType;/d' "$F"
+          sed -i 's/getCamera().getSubmersionType() != CameraSubmersionType.NONE/getCamera().isSubmergedInWater()/' "$F"
+          echo "--- düzeltilmiş satırlar ---"
+          grep -n "isSubmergedInWater\|CameraSubmersionType" "$F" || true
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v3
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
 
       - name: Derle
-        run: |
-          cd immersivefx
-          gradle build --no-daemon
+        run: gradle build --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: immersivefx-jar
-          path: immersivefx/build/libs/*.jar
+          path: build/libs/*.jar
