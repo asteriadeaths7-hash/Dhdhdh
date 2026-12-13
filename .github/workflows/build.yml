@@ -10,6 +10,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Eski dosyaları temizle
+        run: |
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name starlight-economy-mod.zip -exec rm -rf {} +
+
       - name: Zip'i aç ve proje yapısını kur
         run: |
           unzip -q starlight-economy-mod.zip -d /tmp/sl
@@ -24,13 +28,13 @@ jobs:
         with:
           gradle-version: 8.10.2
 
-      - name: Derle (429 olursa 4 kez dene)
+      - name: Derle
         run: |
           for i in 1 2 3 4; do
-            if gradle build --no-daemon; then
-              exit 0
-            fi
-            echo "Deneme $i başarısız, 90 saniye bekleniyor..."
+            gradle build --no-daemon 2>&1 | tee build.log
+            if [ ${PIPESTATUS[0]} -eq 0 ]; then exit 0; fi
+            if ! grep -qE "429|Could not (resolve|download|GET)|timed out" build.log; then exit 1; fi
+            echo "İndirme hatası, 90 saniye bekleniyor..."
             sleep 90
           done
           exit 1
