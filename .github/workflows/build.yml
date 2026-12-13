@@ -12,15 +12,8 @@ jobs:
 
       - name: Zip'i aç ve proje yapısını kur
         run: |
-          unzip -q immersivefx-tam.zip -d /tmp/ifx
-          cp -r /tmp/ifx/immersivefx/. .
-
-      - name: Sürüm uyumsuzluklarını düzelt
-        run: |
-          F=src/main/java/com/immersivefx/render/ImmersiveFXRenderer.java
-          sed -i '/import net.minecraft.client.render.CameraSubmersionType;/d' "$F"
-          sed -i 's/boolean submerged = .*/boolean submerged = false;/' "$F"
-          grep -n "submerged" "$F" || true
+          unzip -q starlight-economy-mod.zip -d /tmp/sl
+          cp -r /tmp/sl/starlight-mod/. .
 
       - uses: actions/setup-java@v4
         with:
@@ -44,5 +37,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: immersivefx-jar
-          path: build/libs/*.jar
+          name: starlight-jar
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
